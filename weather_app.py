@@ -22,7 +22,8 @@ DP.include_router(user_private_router)
 
 async def main():
     await weather_bot.delete_webhook(drop_pending_updates=True)
-    await weather_bot.set_my_commands(commands=user_pr_cmd, scope=types.BotCommandScopeAllPrivateChats())
+    await weather_bot.delete_my_commands(scope=types.BotCommandScopeAllPrivateChats())
+    # await weather_bot.set_my_commands(commands=user_pr_cmd, scope=types.BotCommandScopeAllPrivateChats())
     await DP.start_polling(weather_bot, allowed_updates=ALLOWED_UPDATES)
 
 asyncio.run(main())

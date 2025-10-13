@@ -1,8 +1,8 @@
 from aiogram import F, types, Router
 from aiogram.filters import Command, CommandStart, or_f
 
-from keyboard import reply
-
+from keyboard.inline import get_callback_btns
+from keyboard.reply import keyboard_1
 from iohttp_weather.aio_weather import city_weather, geolocation_weather
 
 user_private_router = Router()
@@ -14,13 +14,23 @@ user_private_router = Router()
 async def start_weather_bot(message: types.Message):
     await message.answer(
         'Привет! Я бот который поможет тебе определить погоду на сегодня',
-        reply_markup=reply.keyboard_1.as_markup(
-            resize_keyboard=True,
-            input_field_placeholder='Выберите один из вариантов: '
+        reply_markup=get_callback_btns(
+            btns={
+                "📍 Определить по геолокации": "geolocation",
+                "🏙 Ввести город вручную": "city"
+            },
+            sizes=(2,)  # каждая кнопка в отдельной строке
+
         )
     )
 
 
+@user_private_router.callback_query(F.data == "geolocation")
+async def ask_location(callback: types.CallbackQuery):
+    await callback.message.answer(
+        "Отправь мне свою геолокацию 📍",
+        reply_markup=keyboard_1()  # тут reply-клавиатура с request_location=True
+    )
 
 @user_private_router.message(F.location)
 @user_private_router.message(Command('geolocation'))
@@ -34,9 +44,7 @@ async def loc_weather(message: types.Message):
 
 
 
-
-
-@user_private_router.message(F.text == 'Город🏛️')
+@user_private_router.callback_query(F.data == "city")
 @user_private_router.message(Command('city'))
 async def city_func_start(message: types.message):
     await message.answer('напишите свой город: ', reply_markup=types.ReplyKeyboardRemove())
